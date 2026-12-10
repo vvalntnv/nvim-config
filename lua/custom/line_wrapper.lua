@@ -12,6 +12,7 @@ local function get_passed_value_boolean_value(passed_value)
 
 	passed_value = string.lower(passed_value)
 
+	-- Accept only explicit boolean literals so invalid command arguments fail early.
 	if passed_value ~= "true" and passed_value ~= "false" then
 		error("only true/false values are allowed")
 	end

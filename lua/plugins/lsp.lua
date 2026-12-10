@@ -18,8 +18,7 @@ return {
 		opts = {
 			ensure_installed = {
 				"lua_ls",
-				"pyright",
-				"basedpyright",
+				"ty",
 				"ruff",
 				"bashls",
 				"jsonls",
@@ -28,9 +27,17 @@ return {
 				"ts_ls",
 				"sqlls",
 				"clangd",
+				"gopls"
 			},
 			automatic_installation = true,
 		},
+		config = function(_, opts)
+			-- The pinned mason-lspconfig v1 predates ty's package mapping.
+			local mappings = require("mason-lspconfig.mappings.server")
+			mappings.lspconfig_to_package.ty = "ty"
+			mappings.package_to_lspconfig.ty = "ty"
+			require("mason-lspconfig").setup(opts)
+		end,
 	},
 
 	{
@@ -206,24 +213,14 @@ return {
 					},
 				},
 
-				basedpyright = {
+				ty = {
 					capabilities = capabilities,
 					on_attach = on_attach,
-					settings = {
-						basedpyright = {
-							analysis = {
-								typeCheckingMode = "basic",
-								autoImportCompletions = true,
-								diagnosticMode = "openFilesOnly",
-								inlayHints = {
-									variableTypes = true,
-									callArgumentNames = true,
-									functionReturnTypes = true,
-									genericTypes = true,
-								},
-							},
-						},
-					},
+				},
+
+				gopls = {
+					capabilities = capabilities,
+					on_attach = on_attach,
 				},
 
 				ruff = {
@@ -231,7 +228,8 @@ return {
 					on_attach = on_attach,
 					init_options = {
 						settings = {
-							args = {},
+							args = {
+							},
 						},
 					},
 				},
@@ -304,15 +302,11 @@ return {
 				vim.lsp.config(server_name, config)
 			end
 
-			local enabled_lsps = { "basedpyright", "ruff", "lua_ls", "sql", "ts_ls", "clangd" }
+			local enabled_lsps = { "ty", "lua_ls", "sql", "ts_ls", "clangd", "gopls" }
 
 			for _, lsp in pairs(enabled_lsps) do
 				vim.lsp.enable(lsp)
 			end
-
-			require("mason-lspconfig").setup({
-				automatic_enable = true
-			})
 		end,
 	},
 }
